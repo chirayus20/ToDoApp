@@ -40,9 +40,7 @@ def submit_todo_item():
 
         todo_item = {
             "itemName": item_name.strip(),
-            "itemDescription": item_description.strip(),
-            "createdAt": datetime.utcnow(),
-            "completed": False
+            "itemDescription": item_description.strip()
         }
 
         result = todos_collection.insert_one(todo_item)
@@ -53,17 +51,17 @@ def submit_todo_item():
         return redirect(url_for('index'))
 
     except Exception as e:
-        print("❌ Error:", str(e))
+        print("Error:", str(e))
         return render_template('index.html', error="Something went wrong. Please try again.")
 
 
 # Optional: Get all todos (for future use)
 @app.route('/gettodos', methods=['GET'])
 def get_todos():
-    todos = list(todos_collection.find({}, {"_id": 0}).sort("createdAt", -1))
+    todos = list(todos_collection.find({}, {"_id": 0}))
     return jsonify({"success": True, "todos": todos})
 
 
 if __name__ == '__main__':
-    print("🚀 ToDoApp Running on http://127.0.0.1:5000")
+    print("ToDoApp Running on http://127.0.0.1:5000")
     app.run(debug=True, port=5000)
