@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ToDo-App</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- FontAwesome for Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* Modern CSS Custom Properties / Color Palette */
+      :root {
+        --bg-gradient: radial-gradient(
+          circle at 50% 50%,
+          #1a1538 0%,
+          #070412 100%
+        );
+        --glass-bg: rgba(255, 255, 255, 0.03);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --glass-border-focus: rgba(139, 92, 246, 0.6);
+        --text-primary: #f8fafc;
+        --text-secondary: #94a3b8;
+        --primary-gradient: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+        --secondary-gradient: linear-gradient(135deg, #3b82f6 0%, #06b6d4 100%);
+        --error-color: #ef4444;
+        --success-color: #10b981;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        background: var(--bg-gradient);
+        font-family: "Outfit", sans-serif;
+        color: var(--text-primary);
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 2rem 1rem;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Decorative Background Blobs for Premium UI */
+      .ambient-blob {
+        position: absolute;
+        width: 400px;
+        height: 400px;
+        border-radius: 50%;
+        filter: blur(120px);
+        opacity: 0.15;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      .blob-1 {
+        background: #8b5cf6;
+        top: -10%;
+        left: -10%;
+        animation: float-slow 15s infinite alternate;
+      }
+
+      .blob-2 {
+        background: #06b6d4;
+        bottom: -10%;
+        right: -10%;
+        animation: float-slow 12s infinite alternate-reverse;
+      }
+
+      @keyframes float-slow {
+        0% {
+          transform: translate(0, 0) scale(1);
+        }
+        100% {
+          transform: translate(50px, 30px) scale(1.1);
+        }
+      }
+
+      /* Main Wrapper */
+      .app-wrapper {
+        position: relative;
+        z-index: 10;
+        width: 100%;
+        max-width: 480px;
+      }
+
+      /* Glassmorphic Container */
+      .glass-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-radius: 24px;
+        padding: 2rem;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+        transition:
+          transform 0.3s ease,
+          box-shadow 0.3s ease;
+      }
+
+      .glass-card:hover {
+        box-shadow: 0 25px 55px rgba(139, 92, 246, 0.1);
+      }
+
+      /* Header Styles */
+      header {
+        text-align: center;
+        margin-bottom: 2rem;
+      }
+
+      .app-logo {
+        font-size: 2.2rem;
+        font-weight: 700;
+        background: linear-gradient(135deg, #c084fc 0%, #6366f1 100%);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.6rem;
+        letter-spacing: -0.5px;
+      }
+
+      .app-subtitle {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        margin-top: 0.4rem;
+        font-weight: 300;
+      }
+
+      /* Form Controls */
+      .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+      }
+
+      .form-label {
+        display: block;
+        margin-bottom: 0.5rem;
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: var(--text-primary);
+        letter-spacing: 0.5px;
+        transition: color 0.3s ease;
+      }
+
+      .input-wrapper {
+        position: relative;
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--text-secondary);
+        transition: color 0.3s ease;
+        font-size: 1rem;
+      }
+
+      .textarea-icon {
+        top: 1.2rem;
+        transform: none;
+      }
+
+      .form-input {
+        width: 100%;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--glass-border);
+        border-radius: 14px;
+        color: var(--text-primary);
+        padding: 0.9rem 1rem 0.9rem 2.8rem;
+        font-size: 1rem;
+        font-family: inherit;
+        outline: none;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .form-textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .form-input::placeholder {
+        color: rgba(255, 255, 255, 0.25);
+      }
+
+      .form-input:hover {
+        border-color: rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      .form-input:focus {
+        border-color: #8b5cf6;
+        box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .form-input:focus + .input-icon {
+        color: #a78bfa;
+      }
+
+      /* Submit Button */
+      .btn-submit {
+        width: 100%;
+        background: var(--primary-gradient);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 1rem;
+        font-size: 1.05rem;
+        font-weight: 600;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.25);
+        font-family: inherit;
+      }
+
+      .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 15px 25px rgba(99, 102, 241, 0.4);
+        filter: brightness(1.1);
+      }
+
+      .btn-submit:active {
+        transform: translateY(1px);
+      }
+
+      .btn-submit:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+        transform: none;
+        box-shadow: none;
+      }
+
+      /* Task View Section */
+      .tasks-container {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        max-height: 520px;
+        overflow-y: auto;
+        padding-right: 0.5rem;
+      }
+
+      /* Scrollbar styling */
+      .tasks-container::-webkit-scrollbar {
+        width: 6px;
+      }
+      .tasks-container::-webkit-scrollbar-track {
+        background: transparent;
+      }
+      .tasks-container::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+      }
+      .tasks-container::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+
+      .tasks-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .tasks-title {
+        font-size: 1.3rem;
+        font-weight: 600;
+        letter-spacing: -0.5px;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .tasks-count {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 0.2rem 0.6rem;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        font-weight: 500;
+      }
+
+      .no-tasks {
+        text-align: center;
+        color: var(--text-secondary);
+        padding: 3rem 1rem;
+        border: 2px dashed rgba(255, 255, 255, 0.05);
+        border-radius: 16px;
+        font-size: 0.95rem;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+      }
+
+      .no-tasks i {
+        font-size: 2rem;
+        color: rgba(255, 255, 255, 0.1);
+      }
+
+      /* Individual Task Card */
+      .task-card {
+        background: rgba(255, 255, 255, 0.02);
+        border: 1px solid var(--glass-border);
+        border-radius: 16px;
+        padding: 1.2rem;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        position: relative;
+        overflow: hidden;
+        animation: slideIn 0.4s ease-out;
+      }
+
+      @keyframes slideIn {
+        from {
+          opacity: 0;
+          transform: translateY(15px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .task-card::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        top: 0;
+        height: 100%;
+        width: 4px;
+        background: var(--primary-gradient);
+        border-radius: 4px 0 0 4px;
+      }
+
+      .task-card:hover {
+        background: rgba(255, 255, 255, 0.04);
+        border-color: rgba(255, 255, 255, 0.15);
+        transform: translateX(3px);
+      }
+
+      .task-title {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin-bottom: 0.4rem;
+        word-break: break-word;
+      }
+
+      .task-desc {
+        font-size: 0.9rem;
+        color: var(--text-secondary);
+        line-height: 1.4;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+
+      /* Alert/Toast Notifications */
+      .toast-container {
+        position: fixed;
+        top: 2rem;
+        right: 2rem;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        pointer-events: none;
+      }
+
+      .toast {
+        background: rgba(15, 12, 30, 0.85);
+        border: 1px solid var(--glass-border);
+        backdrop-filter: blur(10px);
+        padding: 1rem 1.5rem;
+        border-radius: 14px;
+        color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        pointer-events: auto;
+        transform: translateX(120%);
+        transition:
+          transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275),
+          opacity 0.4s;
+        opacity: 0;
+      }
+
+      .toast.show {
+        transform: translateX(0);
+        opacity: 1;
+      }
+
+      .toast-success {
+        border-left: 4px solid var(--success-color);
+      }
+
+      .toast-success i {
+        color: var(--success-color);
+      }
+
+      .toast-error {
+        border-left: 4px solid var(--error-color);
+      }
+
+      .toast-error i {
+        color: var(--error-color);
+      }
+
+      /* Loading spinner */
+      .spinner {
+        animation: spin 1s linear infinite;
+      }
+
+      @keyframes spin {
+        100% {
+          transform: rotate(360deg);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Ambient Ambient Blobs -->
+    <div class="ambient-blob blob-1"></div>
+    <div class="ambient-blob blob-2"></div>
+
+    <!-- Toast Notifications Area -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <div class="app-wrapper">
+      <!-- Left: Create Task Form -->
+      <main class="glass-card">
+        <header>
+          <div class="app-logo">ToDoApp</div>
+          <!-- <p class="app-subtitle">Organize your workflow beautifully</p> -->
+        </header>
+
+        <form id="todoForm" novalidate>
+          <!-- Item Name -->
+          <div class="form-group">
+            <label for="itemName" class="form-label">Item Name</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="itemName"
+                name="itemName"
+                class="form-input"
+                placeholder="What do you need to do?"
+                required
+              />
+              <i class="fa-solid fa-pen-to-square input-icon"></i>
+            </div>
+          </div>
+
+          <!-- Item Description -->
+          <div class="form-group">
+            <label for="itemDescription" class="form-label"
+              >Item Description</label
+            >
+            <div class="input-wrapper">
+              <textarea
+                id="itemDescription"
+                name="itemDescription"
+                class="form-input form-textarea"
+                placeholder="Add details or notes about this task..."
+              ></textarea>
+              <i class="fa-solid fa-align-left input-icon textarea-icon"></i>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-submit" id="submitBtn">
+            <span id="btnText">Add Task</span>
+            <i class="fa-solid fa-plus" id="btnIcon"></i>
+          </button>
+        </form>
+      </main>
+
+      <!-- Right: Current Tasks Panel -->
+    </div>
+  </body>
+</html>
