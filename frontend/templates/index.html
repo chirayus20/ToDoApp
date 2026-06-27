@@ -57,7 +57,6 @@
         place-items: center;
         padding: 2rem 1rem;
         position: relative;
-        overflow: hidden;
       }
 
       /* Decorative Background Blobs for Premium UI */
@@ -504,6 +503,39 @@
                 required
               />
               <i class="fa-solid fa-pen-to-square input-icon"></i>
+            </div>
+          </div>
+
+          <!-- Item UUID -->
+          <div class="form-group">
+            <label for="itemUuid" class="form-label">Item UUID</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="itemUuid"
+                name="itemUuid"
+                class="form-input"
+                placeholder="Enter item UUID"
+                required
+              />
+              <i class="fa-solid fa-pen-to-square input-icon"></i>
+            </div>
+          </div>
+          <!-- Item Hash -->
+          <div class="form-group">
+            <label for="itemHash" class="form-label">Item Hash</label>
+            <div class="input-wrapper">
+              <input
+                type="text"
+                id="itemHash"
+                name="itemHash"
+                class="form-input"
+                placeholder="Enter item hash"
+                required
+                pattern="[a-fA-F0-9]{64}"
+                title="Must be a 64-character hexadecimal string"
+              />
+              <i class="fa-solid fa-fingerprint input-icon"></i>
             </div>
           </div>
 
